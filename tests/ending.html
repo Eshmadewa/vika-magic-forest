@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка финальной сцены</title><style>html,body,iframe{width:100%;height:100%;border:0;margin:0;display:block;background:#244f43}</style><iframe id="preview" title="Проверка финала игры"></iframe>
+<script>
+// A separate QA fixture, excluded from dist. The production game has no cheat controls.
+// Combat and traversal are verified separately through ordinary inputs in playthrough.test.cjs.
+(async () => {
+  const base = new URL('../', location.href).href;
+  let html = await (await fetch(base + 'index.html')).text();
+  const fixture = `<script>
+    const OriginalGame = Forest.Game;
+    Forest.Game = class extends OriginalGame {
+      step(input, dt) {
+        if (!this.fixtureStarted) {
+          this.fixtureStarted = true; this.rescued = 10; this.stars = 42;
+          this.player.x = 26800; this.player.y = 558;
+          this.level.animals.forEach(a => a.saved = true);
+          this.level.boss.hp = 0; this.mode = 'ending'; this.emit('victory');
+        }
+        super.step(input, dt);
+      }
+    };
+  <\/script>`;
+  html = html.replace('<head>', '<head><base href="' + base + '">').replace('<script src="main.js">', fixture + '<script src="main.js">');
+  document.getElementById('preview').srcdoc = html;
+})();
+</script></html>

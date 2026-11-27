@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#244f43">
+  <meta name="description" content="Сказочное приключение Вики: прыгай по лесным тропинкам, спасай зверят и стань Хранительницей Волшебного леса!">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Вика и тайна Волшебного леса</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="Вика и тайна Волшебного леса">
+    <canvas id="scene" aria-label="Игровой мир Волшебного леса">Для игры нужен браузер с поддержкой HTML5 Canvas.</canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">❧</span><span>ВОЛШЕБНЫЙ ЛЕС<small>МАЛЕНЬКАЯ ГЕРОИНЯ · БОЛЬШОЕ ПРИКЛЮЧЕНИЕ</small></span></div>
+      <div class="toolbar">
+        <button id="pause" class="icon-button hidden" aria-label="Пауза" title="Пауза">Ⅱ</button>
+        <button id="sound" class="icon-button" aria-label="Выключить звук" aria-pressed="true" title="Выключить звук"><span aria-hidden="true">♫</span></button>
+        <button id="fullscreen" class="icon-button fullscreen" aria-label="Полный экран" title="Полный экран"><span aria-hidden="true">⛶</span><span class="full-label">ПОЛНЫЙ ЭКРАН</span></button>
+      </div>
+    </header>
+    <section id="menu" class="menu" aria-labelledby="title">
+      <div class="menu-copy">
+        <p class="eyebrow"><span></span> СКАЗКА НАЧИНАЕТСЯ С ТЕБЯ <span></span></p>
+        <h1 id="title">ВИКА<small>И ТАЙНА<br>ВОЛШЕБНОГО ЛЕСА</small></h1>
+        <p class="intro">В лесу погасло волшебство.<br>Десять зверят ждут смелую подругу.<br>Поможем им вместе?</p>
+        <button id="play" class="primary" disabled><span aria-hidden="true">▶</span> <span id="play-label">ГОТОВИМ СКАЗКУ…</span></button>
+        <p id="load-status" class="loading" role="status">Загружаем лес и знакомимся с Викой</p>
+        <div class="menu-controls"><span><kbd>←</kbd><kbd>→</kbd> или <kbd>A</kbd><kbd>D</kbd> — идти</span><span><kbd>ПРОБЕЛ</kbd> — прыгать</span><small>На телефоне — большие кнопки на экране</small></div>
+      </div>
+      <div class="menu-note"><span aria-hidden="true">✧</span> Прыгай. Спасай. Верь в волшебство.</div>
+    </section>
+    <section id="hud" class="hud hidden" aria-label="Игровой прогресс">
+      <div class="stat health"><span class="stat-label">СЕРДЕЧКИ</span><span id="hearts" class="hearts" aria-label="Здоровье: три сердечка">♥ ♥ ♥</span></div>
+      <div class="stat"><span class="stat-icon star-icon" aria-hidden="true">★</span><div><span class="stat-label">ЗВЁЗДОЧКИ</span><b id="stars">0</b></div></div>
+      <div class="stat rescue-stat"><span class="stat-icon" aria-hidden="true">🐿</span><div><span class="stat-label">СПАСЕНО ЗВЕРЯТ</span><b id="rescued">0 <i>/ 10</i></b></div></div>
+    </section>
+    <div id="trail" class="trail hidden"><span id="grove">Солнечная опушка</span><div id="trail-dots" aria-label="Десять зверят"></div></div>
+    <div id="boss-hud" class="boss-hud hidden"><span>КОРОЛЕВА ПАУКОВ</span><div class="boss-track"><div id="boss-health"></div></div><small id="boss-hint">Дождись, когда Королева остановится</small></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Управление игрой">
+      <div class="move-controls"><button id="left" aria-label="Идти влево" class="touch-button">◀</button><button id="right" aria-label="Идти вправо" class="touch-button">▶</button></div>
+      <button id="jump" aria-label="Прыжок" class="touch-button jump-button"><span>⬆</span><small>ПРЫЖОК</small></button>
+    </div>
+    <div id="pause-screen" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="paper"><span class="paper-ornament" aria-hidden="true">❧</span><p class="eyebrow">МОЖНО НЕМНОГО ОТДОХНУТЬ</p><h2 id="pause-title">Лес подождёт</h2><p>Твои зверята и звёздочки на месте.<br>Продолжим приключение?</p><button id="resume" class="primary">ПРОДОЛЖИТЬ</button><button id="restart" class="text-button">Начать сначала</button><p class="pause-help">Пауза на клавиатуре — Esc</p></div>
+    </div>
+    <div id="win-screen" class="modal win-modal hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="paper"><div class="winner-stars" aria-hidden="true">✧ ★ ✧</div><p class="eyebrow">ТЫ ВЕРНУЛА В ЛЕС ВОЛШЕБСТВО!</p><h2 id="win-title">ВИКА — ХРАНИТЕЛЬНИЦА<br>ВОЛШЕБНОГО ЛЕСА!</h2><p>Все десять зверят снова свободны.<br>Спасибо за твоё доброе и смелое сердце!</p><div id="win-score" class="win-score"></div><button id="again" class="primary">ИГРАТЬ СНОВА</button></div>
+    </div>
+    <div id="restart-screen" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="restart-title"><div class="paper"><h2 id="restart-title">С самого начала?</h2><p>Собранные звёздочки и спасённые зверята<br>начнут считаться заново.</p><button id="confirm-restart" class="primary">НАЧАТЬ ЗАНОВО</button><button id="cancel-restart" class="text-button">Вернуться к паузе</button></div></div>
+  </main>
+  <script src="engine.js"></script><script src="renderer.js"></script><script src="audio.js"></script><script src="main.js"></script>
+</body>
+</html>
+
